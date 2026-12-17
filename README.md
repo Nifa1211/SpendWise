@@ -86,13 +86,19 @@ Known limitations:
 - Single currency (USD formatting); amounts are stored as floats (integer cents would be safer).
 - No client-side tests and no rate limiting.
 
+
 ## AI development experience – Code0
-<!-- TO COMPLETE: write this in your own words, based only on what you actually did in Code0. -->
-_Describe overall how you used the Code0 VS Code extension: what it was good at, where it was wrong or needed correction, and how you checked its output (running the app, running the tests, reading the diff)._
+
+I used the Code0 VS Code extension (provider: Copilot, agent: Code-Zero, in "asks first" mode, where it plans and I approve before it changes code) alongside the editor. Its Git Tree and dependency Graph views were the parts I used most. 
 
 ### Specific tasks where I used Code0
-| # | Task | What I asked Code0 | How it helped | What I verified independently | Outcome |
-|---|---|---|---|---|---|
-| 1 | | | | | |
-| 2 | | | | | |
-| 3 | | | | | |
+
+1. **Version control with the Git Tree view** – I used the Git Tree to review the commit history, pull the remote change that was ahead of my local branch, and push my commits (initial commit, documentation images, updated screenshots). I confirmed the result on GitHub itself.
+   ![Code0 Git Tree](docs/codegittree.webp)
+
+2. **Understanding the architecture with the Graph view** – I used the dependency graph to check how the modules connect: `server/src` → routes → controllers → models, with the middleware and validators in between, and `client/src` → components. I compared it against my README architecture section and the actual `require`/`import` statements. [Add anything you changed or noticed as a result.]
+   ![Code0 Graph](docs/codefunction.png)
+
+3. **Reviewing the commit history** – Used Code0 to be able to see the GitTree. Easily accessible and provides with a Git Tree
+   ![Code0 Chat](docs/codehistory.png)
+
