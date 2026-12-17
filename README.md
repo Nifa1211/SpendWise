@@ -73,8 +73,8 @@ cd server && npm test
 
 ## Screenshots / demo
 <!-- Replace with your own screenshots (save them in docs/screenshots/) and demo link -->
-![Dashboard](docs/screenshots/dashboard.png)
-![Add / edit expense](docs/screenshots/form.png)
+![Dashboard](docs/dashboard_spendwise.png)
+![Add / edit expense](docs/expenses.png)
 
 
 
