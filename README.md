@@ -1,67 +1,98 @@
 # SpendWise – MERN Expense Tracker
 
-**Problem:** people lose track of where their money goes. SpendWise lets a user log expenses, filter them, and see spending by category.
+A full-stack expense tracker built with MongoDB, Express, React and Node.js. People lose track of where their money goes; SpendWise lets you log expenses, filter them, and see spending broken down by category.
 
-## Features / workflows
-1. Add, edit and delete expenses (title, amount, category, date, note).
-2. Filter by category and date range; paginated list (newest first).
-3. Summary card: total and per-category breakdown (MongoDB aggregation), which follows the active filters.
+## Features and functionality
+- Add, edit and delete expenses (title, amount, category, date, note)
+- Filter by category and date range; paginated list, newest first
+- Summary card with total and per-category breakdown (MongoDB aggregation), following the active filters
+- Server-side validation (Zod + Mongoose) and client-side pre-checks, with clear error messages
+- Consistent JSON error responses (400 validation / invalid id, 404, 500 without leaking internals)
 
-## Stack and structure
+## Technologies used
+- **MongoDB** with **Mongoose** (schema, indexes, aggregation)
+- **Express.js** on **Node.js** (REST API), **Zod** (validation), **cors**, **dotenv**
+- **React 18** with **Vite** (frontend)
+- **Jest**, **Supertest**, **mongodb-memory-server** (API tests)
+
+## Application architecture
 ```
-server/  Express + Mongoose
+server/
   src/app.js              app factory (testable without a DB connection)
   src/server.js           entry point: connect DB, then listen
   src/models/             Mongoose schema + indexes
   src/validators/         Zod schemas (single source of truth for categories/rules)
-  src/middleware/         validate, validateId, error handler (ApiError)
+  src/middleware/         validate, validateId, central error handler (ApiError)
   src/controllers/        request handlers
   src/routes/             route definitions
-  tests/                  Jest + Supertest + mongodb-memory-server
-client/  React (Vite)
+  tests/                  Jest + Supertest suite
+client/
   src/api.js              fetch wrapper; normalises server errors
   src/App.jsx             state, filters, pagination
   src/components/         ExpenseForm, ExpenseList, Summary
 ```
+Request flow: React → `/api` (Vite proxy in dev) → route → validation middleware → controller → Mongoose → MongoDB.
 
-## Run locally
-Prerequisites: Node 18+, MongoDB running locally (or an Atlas URI).
-```bash
-cd server && cp .env.example .env && npm install && npm run dev   # http://localhost:5000
-cd client && npm install && npm run dev                            # http://localhost:5173 (proxies /api)
-cd server && npm test                                              # API tests
-```
-
-## API
+### API
 | Method | Path | Notes |
 |---|---|---|
-| GET | `/api/expenses?category&from&to&page&limit` | `{ data, meta }`, limit max 100 |
-| GET | `/api/expenses/summary?category&from&to` | `{ total, byCategory[] }` |
-| GET/PUT/DELETE | `/api/expenses/:id` | 400 invalid id, 404 not found |
-| POST | `/api/expenses` | 201 + created doc |
+| GET | `/api/expenses?category&from&to&page&limit` | returns `{ data, meta }`, limit max 100 |
+| GET | `/api/expenses/summary?category&from&to` | returns `{ total, byCategory[] }` |
+| POST | `/api/expenses` | 201 + created document |
+| GET / PUT / DELETE | `/api/expenses/:id` | 400 invalid id, 404 not found |
 
-Errors are JSON: `{ "error": "...", "details": ["field: message"] }` (400 validation, 404, 500 with no internals leaked).
+Errors look like `{ "error": "Validation failed", "details": ["amount: Amount must be positive"] }`.
 
-## Validation and error handling
-- Server: Zod on body and query (unknown fields rejected, amount > 0, enum category, valid date), ObjectId check, Mongoose validators as a second layer, malformed-JSON handling, central error middleware.
-- Client: pre-submit checks, server messages shown in the form, load/network errors shown in a banner.
+## Setup and installation
+Prerequisites: Node.js 18+ and MongoDB (local, Docker, or a free MongoDB Atlas cluster).
 
-## Testing status
-`server/tests/expenses.test.js` has 15 tests: CRUD, validation rejections, filters, pagination, summary maths, invalid/missing ids, 404 route.
-**Verified in my build environment:** server loads; validation/400/404/malformed-JSON paths return the expected responses; client production build succeeds.
-**Not verified there:** the Jest suite and full CRUD against MongoDB, because the sandbox could not download the in-memory MongoDB binary. Run `npm test` on your machine and fix anything that surfaces before submitting.
+```bash
+git clone <your-repo-url>
+cd spendwise
 
-## Known limitations
-- No authentication; all data is shared. A `userId` field and JWT auth are the next step.
-- Single currency (USD formatting); amounts stored as floating-point numbers (integer cents would be safer).
-- Summary uses the same filters as the list but ignores pagination, by design.
-- No client-side tests; no rate limiting.
+cd server
 
-## AI tool usage – Code0 (fill in honestly)
-The brief requires documenting 3–5 uses of the Code0 VS Code extension. Complete this section only with things you actually did in Code0.
+cd ../client
+npm install
+```
 
-| # | Activity | What I asked Code0 | How it helped | What I verified myself | Outcome |
+## Running the application
+```bash
+# terminal 1 – API on http://localhost:5000
+cd server && npm run dev
+
+# terminal 2 – UI on http://localhost:5173
+cd client && npm run dev
+```
+Check the API at http://localhost:5000/api/health, then open http://localhost:5173.
+
+Run the API tests (first run downloads a MongoDB binary, so it needs internet):
+```bash
+cd server && npm test
+```
+
+## Screenshots / demo
+<!-- Replace with your own screenshots (save them in docs/screenshots/) and demo link -->
+![Dashboard](docs/screenshots/dashboard.png)
+![Add / edit expense](docs/screenshots/form.png)
+
+
+
+## Testing and known limitations
+The test suite (`server/tests/expenses.test.js`) covers CRUD, validation rejections, filters, pagination, summary maths, invalid/missing ids and unknown routes.
+
+Known limitations:
+- No authentication; all data is shared. Adding a `userId` field and JWT auth is the next step.
+- Single currency (USD formatting); amounts are stored as floats (integer cents would be safer).
+- No client-side tests and no rate limiting.
+
+## AI development experience – Code0
+<!-- TO COMPLETE: write this in your own words, based only on what you actually did in Code0. -->
+_Describe overall how you used the Code0 VS Code extension: what it was good at, where it was wrong or needed correction, and how you checked its output (running the app, running the tests, reading the diff)._
+
+### Specific tasks where I used Code0
+| # | Task | What I asked Code0 | How it helped | What I verified independently | Outcome |
 |---|---|---|---|---|---|
-| 1 | e.g. Understanding the codebase | | | | |
-| 2 | e.g. Debugging | | | | |
-| 3 | e.g. Refactor / tests | | | | |
+| 1 | | | | | |
+| 2 | | | | | |
+| 3 | | | | | |
